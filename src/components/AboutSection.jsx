@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Building, ShieldCheck, Globe, MapPin, User, PhoneCall, GitBranch, ArrowDown } from 'lucide-react';
 import { apiService } from '../services/api';
+import jazzcashBuilding from '../assets/jazzcash-building.jpg';
 
 export default function AboutSection() {
   const [aboutData, setAboutData] = useState(null);
@@ -15,7 +16,15 @@ export default function AboutSection() {
 
   return (
     <section id="about" className="py-24 bg-[#0B0C10] relative overflow-hidden">
-      
+
+      {/* Building Photo Background */}
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${jazzcashBuilding})` }}
+      />
+      <div className="absolute inset-0 bg-black/55" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10] via-[#0B0C10]/40 to-[#0B0C10]/70" />
+
       {/* Glow Effects */}
       <div className="absolute top-1/2 left-0 w-96 h-96 bg-[#D11919]/10 rounded-full blur-[140px] pointer-events-none" />
 

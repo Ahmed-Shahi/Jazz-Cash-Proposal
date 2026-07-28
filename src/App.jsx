@@ -1,6 +1,7 @@
 import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
+import TickerStrip from './components/TickerStrip';
 import AwardsBanner from './components/AwardsBanner';
 import AboutSection from './components/AboutSection';
 import ProductsSection from './components/ProductsSection';
@@ -20,6 +21,7 @@ export default function App() {
       {/* Main Content Sections */}
       <main>
         <Hero />
+        <TickerStrip />
         <AwardsBanner />
         <AboutSection />
         <ProductsSection />

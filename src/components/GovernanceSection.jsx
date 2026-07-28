@@ -114,11 +114,13 @@ export default function GovernanceSection() {
               </div>
 
               <a
-                href="#financials"
+                href="https://www.veon.com/newsroom/press-releases/veon-files-its-2024-annual-report-on-form-20-f"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="w-full py-3.5 px-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm border border-gray-700/80 flex items-center justify-center gap-2 transition-colors shadow-lg"
               >
                 <Download className="w-4 h-4 text-[#E61C24]" />
-                <span>Download Annual Report (FY2024)</span>
+                <span>View Annual Report (FY2024)</span>
               </a>
             </div>
 

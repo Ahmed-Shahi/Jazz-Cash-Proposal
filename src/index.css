@@ -81,3 +81,96 @@
 .animate-float {
   animation: float 4s ease-in-out infinite;
 }
+
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.ticker-track {
+  animation: ticker-scroll 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+}
+
+/* ============================================================
+   LIGHT MODE OVERRIDES
+   Default markup is authored dark-first (bg-[#0B0C10], text-white,
+   border-gray-800, etc). These rules retheme every recurring dark
+   surface/text/border utility when <html> carries the `light`
+   class, toggled by ThemeContext. Written unlayered so they win
+   over Tailwind's own (layered) utilities without needing !important.
+   ============================================================ */
+
+html.light body {
+  background-color: #F5F6F8;
+  color: #0F172A;
+}
+
+html.light .glass-panel {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+/* Base surfaces */
+html.light .bg-\[\#0B0C10\] { background-color: #F5F6F8; }
+html.light .bg-\[\#07080A\] { background-color: #ECEEF1; }
+html.light .bg-\[\#111827\] { background-color: #FFFFFF; }
+html.light .bg-\[\#0B0C10\]\/90 { background-color: rgba(245, 246, 248, 0.9); }
+html.light .bg-\[\#0B0C10\]\/95 { background-color: rgba(245, 246, 248, 0.95); }
+
+/* Gradient stops that reference dark surface colors */
+html.light .from-\[\#0B0C10\] { --tw-gradient-from: #F5F6F8 var(--tw-gradient-from-position); }
+html.light .from-\[\#0B0C10\]\/90 { --tw-gradient-from: rgba(245, 246, 248, 0.9) var(--tw-gradient-from-position); }
+html.light .via-\[\#0B0C10\] { --tw-gradient-via: #F5F6F8 var(--tw-gradient-via-position); }
+html.light .via-\[\#0B0C10\]\/40 { --tw-gradient-via: rgba(245, 246, 248, 0.4) var(--tw-gradient-via-position); }
+html.light .to-\[\#0B0C10\] { --tw-gradient-to: #F5F6F8 var(--tw-gradient-to-position); }
+html.light .to-\[\#0B0C10\]\/70 { --tw-gradient-to: rgba(245, 246, 248, 0.7) var(--tw-gradient-to-position); }
+html.light .from-\[\#111827\] { --tw-gradient-from: #FFFFFF var(--tw-gradient-from-position); }
+html.light .to-\[\#111827\] { --tw-gradient-to: #FFFFFF var(--tw-gradient-to-position); }
+
+/* Primary text */
+html.light .text-white { color: #0F172A; }
+html.light .text-white\/80 { color: rgba(15, 23, 42, 0.75); }
+html.light .text-\[\#F9FAFB\] { color: #0F172A; }
+html.light .text-gray-200 { color: #1E293B; }
+html.light .text-gray-300 { color: #334155; }
+html.light .text-gray-400 { color: #64748B; }
+html.light .text-gray-500 { color: #64748B; }
+html.light .hover\:text-white:hover { color: #0F172A; }
+html.light .hover\:text-gray-600:hover { color: #475569; }
+
+/* Borders */
+html.light .border-gray-800 { border-color: #E2E4E9; }
+html.light .border-gray-800\/80 { border-color: rgba(15, 23, 42, 0.1); }
+html.light .border-gray-800\/60 { border-color: rgba(15, 23, 42, 0.08); }
+html.light .border-gray-700 { border-color: #D8DBE0; }
+html.light .border-gray-700\/80 { border-color: rgba(15, 23, 42, 0.12); }
+html.light .hover\:border-gray-700:hover { border-color: #C7CBD2; }
+html.light .divide-white\/20 { border-color: rgba(15, 23, 42, 0.1); }
+
+/* Card / panel fills */
+html.light .bg-gray-900 { background-color: #FFFFFF; }
+html.light .bg-gray-900\/90 { background-color: rgba(255, 255, 255, 0.92); }
+html.light .bg-gray-900\/80 { background-color: rgba(255, 255, 255, 0.88); }
+html.light .bg-gray-900\/70 { background-color: rgba(255, 255, 255, 0.85); }
+html.light .bg-gray-900\/60 { background-color: rgba(255, 255, 255, 0.8); }
+html.light .bg-gray-800 { background-color: #EEF0F3; }
+html.light .bg-gray-800\/80 { background-color: rgba(238, 240, 243, 0.9); }
+html.light .bg-gray-800\/60 { background-color: rgba(238, 240, 243, 0.75); }
+html.light .bg-gray-800\/50 { background-color: rgba(238, 240, 243, 0.65); }
+html.light .bg-gray-700 { background-color: #E6E8EC; }
+html.light .hover\:bg-gray-800:hover { background-color: #E9EBEF; }
+html.light .hover\:bg-gray-800\/80:hover { background-color: rgba(233, 235, 239, 0.9); }
+html.light .hover\:bg-gray-800\/60:hover { background-color: rgba(233, 235, 239, 0.75); }
+html.light .hover\:bg-gray-800\/50:hover { background-color: rgba(233, 235, 239, 0.65); }
+html.light .hover\:bg-gray-700:hover { background-color: #DEE1E6; }
+html.light .hover\:bg-white\/10:hover { background-color: rgba(15, 23, 42, 0.06); }
+
+/* Scrollbar */
+html.light .custom-scrollbar::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.05); }
+html.light .custom-scrollbar::-webkit-scrollbar-thumb { background: #C7CBD2; }

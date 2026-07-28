@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, ShieldCheck, Users, Store, Building2, Smartphone } from 'lucide-react';
 import { apiService } from '../services/api';
+import jazzcashBuilding from '../assets/jazzcash-building.jpg';
 
 export default function Hero() {
   const [heroData, setHeroData] = useState(null);
@@ -18,17 +19,21 @@ export default function Hero() {
   return (
     <section id="hero" className="relative min-h-screen pt-32 pb-20 bg-[#0B0C10] flex items-center overflow-hidden">
       
+      {/* Building Photo Background */}
+      <div
+        className="absolute inset-0 bg-cover bg-center"
+        style={{ backgroundImage: `url(${jazzcashBuilding})` }}
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `radial-gradient(circle at 50% 40%, rgba(209, 25, 25, 0.12) 0%, transparent 60%), linear-gradient(to bottom, rgba(11,12,16,0.55) 0%, rgba(11,12,16,0.88) 55%, #0B0C10 100%)`
+        }}
+      />
+
       {/* Background Decorative Lighting Gradients */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[#D11919]/15 rounded-full blur-[140px] pointer-events-none -mr-40 -mt-20" />
       <div className="absolute bottom-10 left-10 w-[450px] h-[450px] bg-[#E61C24]/10 rounded-full blur-[120px] pointer-events-none" />
-      
-      {/* Skyscraper / Architecture Grid Background Effect */}
-      <div 
-        className="absolute inset-0 opacity-20 pointer-events-none bg-cover bg-center"
-        style={{
-          backgroundImage: `radial-gradient(circle at 50% 50%, rgba(209, 25, 25, 0.15) 0%, transparent 60%), linear-gradient(to bottom, rgba(11, 12, 16, 0.4), #0B0C10)`
-        }}
-      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
         <div className="max-w-4xl">

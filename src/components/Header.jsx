@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Smartphone, ArrowUpRight } from 'lucide-react';
+import { Menu, X, Smartphone, ArrowUpRight, Sun, Moon } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext.jsx';
 
 export default function Header() {
+  const { theme, toggleTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -85,6 +87,14 @@ export default function Header() {
 
           {/* Action CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
+            <button
+              onClick={toggleTheme}
+              aria-label="Toggle light and dark mode"
+              className="p-2.5 rounded-full text-gray-300 hover:text-white bg-gray-900/60 border border-gray-800/80 hover:border-[#D11919]/50 transition-all duration-200"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
             <a
               href="https://play.google.com/store/apps/details?id=com.techlogix.mobilinkcustomer&hl=en"
               target="_blank"
