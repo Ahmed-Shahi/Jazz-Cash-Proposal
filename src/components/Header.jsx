@@ -86,11 +86,13 @@ export default function Header() {
           {/* Action CTA & Mobile Toggle */}
           <div className="flex items-center gap-3">
             <a
-              href="#products"
+              href="https://play.google.com/store/apps/details?id=com.techlogix.mobilinkcustomer&hl=en"
+              target="_blank"
+              rel="noopener noreferrer"
               className="hidden sm:flex items-center gap-2 bg-[#D11919] hover:bg-[#B51313] text-white px-5 py-2.5 rounded-full text-sm font-bold shadow-lg shadow-[#D11919]/25 hover:shadow-[#D11919]/40 hover:scale-[1.02] transition-all duration-200"
             >
               <Smartphone className="w-4 h-4" />
-              <span>Download App</span>
+              <span >Download App</span>
             </a>
 
             <button

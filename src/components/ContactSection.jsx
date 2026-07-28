@@ -3,6 +3,7 @@ import { MapPin, Phone, Mail, Send, CheckCircle2, Building, RefreshCw } from 'lu
 import { apiService } from '../services/api';
 
 export default function ContactSection() {
+  const WHATSAPP_NUMBER = '923001234567';
   const [contactData, setContactData] = useState(null);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -13,21 +14,24 @@ export default function ContactSection() {
     apiService.getContactData().then(data => setContactData(data));
   }, []);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       setErrorMsg('Please fill in all required fields.');
       return;
     }
+
     setErrorMsg('');
     setIsSubmitting(true);
 
     try {
-      await apiService.submitContactForm(formData);
+      const message = `Name: ${formData.name}\nEmail: ${formData.email}\nMessage: ${formData.message}`;
+      const whatsappUrl = `https://wa.me/${923172919178}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
       setIsSubmitted(true);
       setFormData({ name: '', email: '', message: '' });
     } catch (err) {
-      setErrorMsg('Failed to submit message. Please try again.');
+      setErrorMsg('Unable to open WhatsApp. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
