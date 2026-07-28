@@ -58,25 +58,73 @@ export const apiService = {
     return { success: true, message: 'Message submitted successfully' };
   },
 
-  sendChatMessage: async (userQuery) => {
+  /**
+   * Sends a question to the RAG backend and resolves with the full answer.
+   *
+   * The backend streams its reply as newline-delimited JSON, so the body is read
+   * incrementally instead of with response.json(). Pass `onDelta` to receive each
+   * piece of text as it arrives; the mock path calls it once with the whole reply
+   * so callers can use a single code path either way.
+   */
+  sendChatMessage: async (userQuery, { sessionId = 'default', onDelta } = {}) => {
     if (!USE_MOCK_API && API_BASE_URL) {
-      const response = await fetch(`${API_BASE_URL}/api/chat`, {
+      const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: userQuery })
+        body: JSON.stringify({ query: userQuery, session_id: sessionId })
       });
-      const data = await response.json();
-      return data.reply;
+
+      if (!response.ok || !response.body) {
+        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+      let answer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        // One JSON event per line. Keep any trailing partial line buffered until
+        // the rest of it arrives in a later chunk.
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.trim()) continue;
+
+          let event;
+          try {
+            event = JSON.parse(line);
+          } catch {
+            continue;
+          }
+
+          if (event.type === 'delta' && event.text) {
+            answer += event.text;
+            if (onDelta) onDelta(event.text);
+          }
+        }
+      }
+
+      return answer;
     }
 
     await new Promise(resolve => setTimeout(resolve, 350));
     const normalized = userQuery.toLowerCase().trim();
-    
+
+    let reply = CHATBOT_KNOWLEDGE.answers.default;
     for (const [key, val] of Object.entries(CHATBOT_KNOWLEDGE.answers)) {
       if (normalized.includes(key)) {
-        return val;
+        reply = val;
+        break;
       }
     }
-    return CHATBOT_KNOWLEDGE.answers.default;
+
+    if (onDelta) onDelta(reply);
+    return reply;
   }
 };

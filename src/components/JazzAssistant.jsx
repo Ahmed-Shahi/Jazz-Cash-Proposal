@@ -1,7 +1,63 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, RotateCcw, Send, Plus, Bot, User } from 'lucide-react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeSanitize from 'rehype-sanitize';
 import { CHATBOT_KNOWLEDGE } from '../data/jazzcashData';
 import { apiService } from '../services/api';
+
+const newSessionId = () =>
+  typeof crypto !== 'undefined' && crypto.randomUUID
+    ? crypto.randomUUID()
+    : `jazz-${Date.now()}`;
+
+/**
+ * Tailwind's reset strips list markers, bold and heading sizes, so each element the
+ * assistant can emit is styled explicitly here. Tuned for the light bot bubble.
+ */
+const markdownComponents = {
+  p: (props) => <p className="mb-2 last:mb-0 leading-relaxed" {...props} />,
+  strong: (props) => <strong className="font-bold text-gray-900" {...props} />,
+  em: (props) => <em className="italic" {...props} />,
+  ul: (props) => (
+    <ul className="list-disc pl-5 mb-2 last:mb-0 space-y-1 marker:text-[#D11919]" {...props} />
+  ),
+  ol: (props) => (
+    <ol className="list-decimal pl-5 mb-2 last:mb-0 space-y-1 marker:text-[#D11919]" {...props} />
+  ),
+  li: (props) => <li className="leading-relaxed" {...props} />,
+  h1: (props) => <h1 className="text-base font-extrabold text-gray-900 mt-3 first:mt-0 mb-1.5" {...props} />,
+  h2: (props) => <h2 className="text-sm font-extrabold text-gray-900 mt-3 first:mt-0 mb-1.5" {...props} />,
+  h3: (props) => <h3 className="text-sm font-bold text-gray-900 mt-2.5 first:mt-0 mb-1" {...props} />,
+  a: (props) => (
+    <a
+      className="text-[#D11919] font-semibold underline underline-offset-2"
+      target="_blank"
+      rel="noreferrer"
+      {...props}
+    />
+  ),
+  blockquote: (props) => (
+    <blockquote className="border-l-[3px] border-[#D11919]/40 pl-3 text-gray-600 mb-2 last:mb-0" {...props} />
+  ),
+  code: (props) => (
+    <code className="px-1 py-0.5 rounded bg-gray-100 text-[#D11919] font-mono text-[0.85em]" {...props} />
+  ),
+  pre: (props) => (
+    <pre
+      className="bg-gray-900 rounded-lg p-3 mb-2 last:mb-0 overflow-x-auto text-[11px] text-gray-100 [&>code]:bg-transparent [&>code]:text-inherit [&>code]:p-0"
+      {...props}
+    />
+  ),
+  table: (props) => (
+    <div className="overflow-x-auto mb-2 last:mb-0">
+      <table className="w-full border-collapse text-[11px]" {...props} />
+    </div>
+  ),
+  th: (props) => <th className="border border-gray-300 bg-gray-100 px-2 py-1 text-left font-semibold" {...props} />,
+  td: (props) => <td className="border border-gray-300 px-2 py-1" {...props} />,
+  hr: (props) => <hr className="my-3 border-gray-200" {...props} />,
+};
 
 export default function JazzAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,6 +72,8 @@ export default function JazzAssistant() {
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const chatBottomRef = useRef(null);
+  // Groups this conversation server-side so the backend can recall recent turns.
+  const sessionIdRef = useRef(newSessionId());
 
   useEffect(() => {
     if (isOpen) {
@@ -34,37 +92,51 @@ export default function JazzAssistant() {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    // Empty bot message to stream into. It stays hidden until the first chunk
+    // lands, so the "typing" indicator covers the wait.
+    const botMsgId = Date.now() + 1;
+    const botMsg = {
+      id: botMsgId,
+      sender: 'bot',
+      text: '',
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setMessages(prev => [...prev, userMsg, botMsg]);
     if (!textToSend) setInputText('');
     setIsTyping(true);
 
+    const appendToBotMsg = (chunk) =>
+      setMessages(prev =>
+        prev.map(m => (m.id === botMsgId ? { ...m, text: m.text + chunk } : m))
+      );
+
     try {
-      const botReplyText = await apiService.sendChatMessage(text);
-      setMessages(prev => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          sender: 'bot',
-          text: botReplyText,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      await apiService.sendChatMessage(text, {
+        sessionId: sessionIdRef.current,
+        onDelta: (chunk) => {
+          setIsTyping(false);
+          appendToBotMsg(chunk);
         }
-      ]);
+      });
     } catch (err) {
-      setMessages(prev => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          sender: 'bot',
-          text: CHATBOT_KNOWLEDGE.answers.default,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        }
-      ]);
+      // Keep whatever streamed in before the failure; otherwise show the fallback.
+      setMessages(prev =>
+        prev.map(m =>
+          m.id === botMsgId && !m.text
+            ? { ...m, text: CHATBOT_KNOWLEDGE.answers.default }
+            : m
+        )
+      );
     } finally {
       setIsTyping(false);
     }
   };
 
   const handleResetChat = () => {
+    // New session id too, so the backend doesn't carry the old turns into the
+    // next conversation.
+    sessionIdRef.current = newSessionId();
     setMessages([
       {
         id: 1,
@@ -130,6 +202,9 @@ export default function JazzAssistant() {
           {/* Messages Body */}
           <div className="flex-1 p-4 bg-gray-50 overflow-y-auto custom-scrollbar flex flex-col gap-4">
             {messages.map((msg) => (
+              // A bot message with no text yet is still streaming — the typing
+              // indicator below stands in for it.
+              msg.sender === 'bot' && !msg.text ? null : (
               <div
                 key={msg.id}
                 className={`flex gap-2.5 max-w-[85%] ${
@@ -149,9 +224,20 @@ export default function JazzAssistant() {
                       : 'bg-white text-gray-800 border border-gray-200/80 rounded-tl-none font-medium'
                   }`}
                 >
-                  {msg.text}
+                  {msg.sender === 'user' ? (
+                    msg.text
+                  ) : (
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      rehypePlugins={[rehypeSanitize]}
+                      components={markdownComponents}
+                    >
+                      {msg.text}
+                    </ReactMarkdown>
+                  )}
                 </div>
               </div>
+              )
             ))}
 
             {isTyping && (
