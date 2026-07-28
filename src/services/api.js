@@ -67,7 +67,7 @@ export const apiService = {
    * so callers can use a single code path either way.
    */
   sendChatMessage: async (userQuery, { sessionId = 'default', onDelta } = {}) => {
-    if (!USE_MOCK_API && API_BASE_URL) {
+    if (API_BASE_URL) {
       const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

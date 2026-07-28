@@ -45,17 +45,17 @@ export default function Hero() {
           </div>
 
           {/* Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.1] mb-6">
+          <h1 style={{color: "white"}} className="text-4xl sm:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.1] mb-6">
             Banking for the{' '}
             <span className="text-[#E61C24] relative inline-block">
               60 million+
               <span className="absolute bottom-1 left-0 w-full h-1.5 bg-[#E61C24]/40 rounded-full"></span>
             </span>{' '}
-            who were told <span className="italic text-gray-200">"not for you."</span>
+            who were told <span style={{color: "white"}} className="italic text-gray-200">"not for you."</span>
           </h1>
 
           {/* Subtitle */}
-          <p className="text-lg sm:text-xl text-gray-300 font-medium mb-10 max-w-2xl leading-relaxed">
+          <p style={{color: "white"}} className="text-lg sm:text-xl text-gray-300 font-medium mb-10 max-w-2xl leading-relaxed">
             {heroData.subtitle}
           </p>
 

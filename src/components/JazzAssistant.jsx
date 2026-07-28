@@ -82,6 +82,8 @@ export default function JazzAssistant() {
   }, [messages, isOpen, isTyping]);
 
   const handleSendMessage = async (textToSend) => {
+    console.log(textToSend);
+    
     const text = textToSend || inputText;
     if (!text.trim()) return;
 
